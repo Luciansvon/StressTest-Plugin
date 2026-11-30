@@ -1,20 +1,27 @@
 # Struktur proyek StressTest Plugin
 
-## Struktur awal
+## Struktur awal dan pengembangan
 
 ```text
 StressTest-Plugin/
 |-- .gitignore
 |-- README.md
 |-- src/
-|   `-- .gitkeep
+|   |-- luciansvon_stress_test.rb
+|   `-- luciansvon_stress_test/
+|       `-- main.rb
 |-- docs/
-|   `-- Project_Folders_Structure_Blueprint.md
+|   |-- Project_Folders_Structure_Blueprint.md
+|   |-- ROADMAP.md
+|   |-- alur-kerja-tim.md
+|   |-- target-sketchup.md
+|   `-- rea-inventor/
+|       `-- README.md
 `-- tests/
     `-- README.md
 ```
 
-`src/` mengikuti susunan folder ekstensi yang direkomendasikan SketchUp. `.gitkeep` membuat folder tersebut terlihat di Git sejak tahap persiapan. [Panduan lingkungan pengembangan SketchUp](https://developer.sketchup.com/article-basic-development-article)
+`src/` mengikuti susunan folder ekstensi yang direkomendasikan SketchUp. [Panduan lingkungan pengembangan SketchUp](https://developer.sketchup.com/article-basic-development-article)
 
 ## Susunan paket saat kode mulai ditambahkan
 
@@ -32,8 +39,9 @@ Saat `.rbz` pertama dibuat, periksa isi arsipnya. Tingkat teratas berisi berkas 
 ## Tempat menyimpan perubahan
 
 - Letakkan kode dan aset yang dipakai ekstensi di folder pendamping dalam `src/`.
-- Catat arsitektur, batasan SketchUp, konfigurasi khusus, dan kendala proyek di `docs/`.
-- Simpan model `.skp` acuan dan input kasus sesuai [panduan pengujian](../tests/README.md).
+- Catat arsitektur, batasan SketchUp, konfigurasi khusus, dan panduan kerja tim di `docs/`.
+- Simpan catatan pembedahan (**REA**) fitur analisis tegangan Autodesk Inventor di `docs/rea-inventor/`.
+- Simpan model `.skp` acuan, input kasus, serta tabel pembanding Inventor di `tests/` sesuai [panduan pengujian](../tests/README.md).
 
 Keluaran paket lokal masuk `dist/`. Bukti mentah dari pengujian lokal bisa disimpan di `artifacts/`. Keduanya diabaikan oleh Git.
 
