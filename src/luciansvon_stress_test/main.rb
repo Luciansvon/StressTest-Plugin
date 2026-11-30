@@ -2,6 +2,7 @@
 
 require 'sketchup.rb'
 require_relative 'board_dimensions'
+require_relative 'panel_dialog'
 
 module Luciansvon
   module StressTest
@@ -12,15 +13,13 @@ module Luciansvon
     def self.check_selected_board_dimensions(model = Sketchup.active_model)
       return nil if model.nil?
 
-      result = BoardDimensions.inspect_selection(model.selection)
-      UI.messagebox(result[:message], MB_OK)
-      result
+      PanelDialog.show_or_refresh
     end
 
     def self.build_command
       cmd = UI::Command.new('Cek Dimensi') { check_selected_board_dimensions }
       cmd.tooltip = 'Cek Dimensi'
-      cmd.status_bar_text = 'Tampilkan panjang, lebar, dan tebal papan terpilih dalam milimeter.'
+      cmd.status_bar_text = 'Buka panel StressTest untuk melihat panjang, lebar, dan tebal papan terpilih dalam milimeter.'
       cmd.menu_text = 'Cek Dimensi'
 
       icons_dir = File.join(__dir__, 'icons')
