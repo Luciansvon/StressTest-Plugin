@@ -45,6 +45,22 @@ module Luciansvon
         parts.sort_by { |part| part[:sort_key] }
       end
 
+      def collect_selected_parts(model)
+        return [] if model.nil? || model.selection.nil? || model.selection.empty?
+
+        selected_pids = {}
+        model.selection.each do |entity|
+          next unless valid_part_entity?(entity)
+
+          selected_pids[entity.persistent_id] = true
+        end
+        return [] if selected_pids.empty?
+
+        collect_parts(model).filter_map do |part|
+          part[:entity] if selected_pids[part[:pid]]
+        end
+      end
+
       def valid_part_entity?(entity)
         return false unless entity.is_a?(Sketchup::Group) || entity.is_a?(Sketchup::ComponentInstance)
         return false unless entity.valid?
@@ -136,7 +152,100 @@ module Luciansvon
         }
       end
 
-      def auto_organize_duplicates(model, fill_unnamed: false)
+      def rename_selected_entities(model, selected_entities, raw_new_name)
+        return { ok: false, kind: 'warn', message: 'Tidak ada model SketchUp aktif.' } if model.nil?
+
+        new_name = normalize_name(raw_new_name)
+        return { ok: false, kind: 'warn', message: 'Nama bagian tidak boleh kosong.' } if new_name.empty?
+
+        all_parts = collect_parts(model)
+        selected_pid_set = {}
+        Array(selected_entities).each do |entity|
+          selected_pid_set[entity.persistent_id] = true if valid_part_entity?(entity)
+        end
+
+        targets = all_parts.select { |part| selected_pid_set[part[:pid]] }
+        if targets.empty?
+          return { ok: false, kind: 'warn', message: 'Pilih minimal satu Grup atau Komponen yang valid terlebih dahulu.' }
+        end
+
+        if targets.size == 1
+          target = targets.first
+          if target[:name] == new_name
+            return {
+              ok: true,
+              kind: 'info',
+              renamed_count: 0,
+              duplicate_count: 0,
+              assigned_names: [],
+              message: "Nama \"#{new_name}\" sudah sesuai."
+            }
+          end
+
+          changes = [{ entity: target[:entity], pid: target[:pid], from: target[:name], to: new_name }]
+          apply_name_changes(model, 'StressTest: Namai Grup', changes)
+          return {
+            ok: true,
+            kind: 'ok',
+            renamed_count: 1,
+            duplicate_count: 0,
+            assigned_names: [new_name],
+            message: "Tersimpan khusus bagian ini sebagai \"#{new_name}\" (bagian lain tidak diubah). Bisa dibatalkan lewat Ctrl+Z."
+          }
+        end
+
+        used_keys = {}
+        all_parts.each do |part|
+          next if selected_pid_set[part[:pid]] || !part[:has_name]
+
+          used_keys[part[:name].downcase] = true
+        end
+
+        base_match_idx = targets.index { |part| part[:name].casecmp?(new_name) }
+        ordered_targets = if base_match_idx && base_match_idx.positive?
+                            [targets[base_match_idx]] + targets.each_with_index.filter_map { |p, i| i == base_match_idx ? nil : p }
+                          else
+                            targets
+                          end
+
+        assigned_names = []
+        changes = []
+        ordered_targets.each_with_index do |target, idx|
+          assigned = if idx.zero? && !used_keys[new_name.downcase]
+                       used_keys[new_name.downcase] = true
+                       new_name
+                     else
+                       next_available_suffix(new_name, used_keys)
+                     end
+          assigned_names << assigned
+          if target[:name] != assigned
+            changes << { entity: target[:entity], pid: target[:pid], from: target[:name], to: assigned }
+          end
+        end
+
+        if changes.empty?
+          return {
+            ok: true,
+            kind: 'info',
+            renamed_count: 0,
+            duplicate_count: 0,
+            assigned_names: [],
+            message: "Nama #{targets.size} bagian terpilih sudah sesuai."
+          }
+        end
+
+        apply_name_changes(model, 'StressTest: Namai Bagian Terpilih', changes)
+        {
+          ok: true,
+          kind: 'ok',
+          renamed_count: changes.size,
+          duplicate_count: [targets.size - 1, 0].max,
+          assigned_names: assigned_names,
+          message: "Tersimpan untuk #{targets.size} bagian terpilih (\"#{assigned_names.first}\" s.d. \"#{assigned_names.last}\"). Bagian lain tidak diubah. Bisa dibatalkan lewat Ctrl+Z."
+        }
+      end
+
+      def auto_organize_duplicates(model, fill_unnamed: false, only_pids: nil)
         return { ok: false, kind: 'warn', message: 'Tidak ada model SketchUp aktif.' } if model.nil?
 
         all_parts = collect_parts(model)
@@ -144,10 +253,13 @@ module Luciansvon
           return { ok: true, kind: 'info', renamed_count: 0, changes: [], message: 'Belum ada Grup atau Komponen di model aktif.' }
         end
 
-        changes = plan_duplicate_organization(all_parts, fill_unnamed: fill_unnamed)
+        scoped = !only_pids.nil? && !only_pids.empty?
+        changes = plan_duplicate_organization(all_parts, fill_unnamed: fill_unnamed, only_pids: only_pids)
         if changes.empty?
           empty_msg = if fill_unnamed
-                        'Semua bagian di model sudah memiliki nama rapi.'
+                        scoped ? 'Semua bagian terpilih sudah memiliki nama rapi.' : 'Semua bagian di model sudah memiliki nama rapi.'
+                      elsif scoped
+                        'Tidak ada duplikat yang perlu dirapikan pada bagian terpilih.'
                       else
                         'Tidak ada duplikat yang perlu dirapikan. Namai 1 bagian dulu atau klik Namai Cepat.'
                       end
@@ -157,10 +269,11 @@ module Luciansvon
         op_label = fill_unnamed ? 'StressTest: Namai Cepat Grup' : 'StressTest: Rapikan Nama Duplikat'
         apply_name_changes(model, op_label, changes)
 
+        scope_suffix = scoped ? ' pada bagian terpilih' : ''
         msg = if fill_unnamed
-                "Berhasil menamai #{changes.size} bagian secara otomatis berbasis ukuran. Bisa dibatalkan lewat Ctrl+Z."
+                "Berhasil menamai #{changes.size} bagian#{scope_suffix} secara otomatis berbasis ukuran. Bisa dibatalkan lewat Ctrl+Z."
               else
-                "Berhasil merapikan #{changes.size} nama bagian duplikat berbasis ukuran. Bisa dibatalkan lewat Ctrl+Z."
+                "Berhasil merapikan #{changes.size} nama bagian duplikat#{scope_suffix} berbasis ukuran. Bisa dibatalkan lewat Ctrl+Z."
               end
 
         {
@@ -172,7 +285,7 @@ module Luciansvon
         }
       end
 
-      def model_parts_summary(model, selected_pid: nil)
+      def model_parts_summary(model, selected_pid: nil, selected_pids: nil)
         all_parts = collect_parts(model)
         size_counts = Hash.new(0)
         name_counts_by_size = Hash.new(0)
@@ -182,8 +295,15 @@ module Luciansvon
           name_counts_by_size[[part[:size_key], part[:name].downcase]] += 1 if part[:has_name]
         end
 
-        pending_changes = plan_duplicate_organization(all_parts, fill_unnamed: false)
-        selected_part = selected_pid ? all_parts.find { |part| part[:pid] == selected_pid } : nil
+        raw_pids = selected_pids.nil? ? [selected_pid].compact : Array(selected_pids)
+        selected_pid_set = {}
+        raw_pids.each { |pid| selected_pid_set[pid.to_i] = true if pid.to_i.positive? }
+
+        selected_valid_parts = all_parts.select { |part| selected_pid_set[part[:pid]] }
+        selected_part = selected_valid_parts.size == 1 ? selected_valid_parts.first : nil
+        scoped_pids = selected_valid_parts.size >= 2 ? selected_valid_parts.map { |part| part[:pid] } : nil
+
+        pending_changes = plan_duplicate_organization(all_parts, fill_unnamed: false, only_pids: scoped_pids)
         same_size_others = if selected_part
                              all_parts.select { |part| part[:size_key] == selected_part[:size_key] && part[:pid] != selected_part[:pid] }
                            else
@@ -202,7 +322,7 @@ module Luciansvon
             dimensions_label: part[:dimensions_label],
             size_key: part[:size_key],
             same_size_total: size_counts[part[:size_key]],
-            is_selected: !selected_pid.nil? && part[:pid] == selected_pid,
+            is_selected: selected_pid_set[part[:pid]] == true,
             is_duplicate_name: dup_name
           }
         end
@@ -211,6 +331,9 @@ module Luciansvon
           total_count: all_parts.size,
           unnamed_count: all_parts.count { |part| !part[:has_name] },
           duplicate_pending_count: pending_changes.size,
+          selected_valid_count: selected_valid_parts.size,
+          selected_pids: selected_valid_parts.map { |part| part[:pid] },
+          all_selected: all_parts.any? && selected_valid_parts.size == all_parts.size,
           selected_same_size_count: same_size_others.size,
           selected_same_size_auto_count: auto_match_count,
           parts: parts_payload
@@ -230,6 +353,41 @@ module Luciansvon
 
         model.selection.clear
         model.selection.add(target)
+        true
+      end
+
+      def toggle_part_selection(model, raw_pid)
+        return false if model.nil? || model.active_entities.nil?
+
+        target_pid = raw_pid.to_i
+        return false if target_pid <= 0
+
+        target = model.active_entities.find do |entity|
+          valid_part_entity?(entity) && entity.persistent_id == target_pid
+        end
+        return false unless target
+
+        if model.selection.include?(target)
+          model.selection.remove(target)
+        else
+          model.selection.add(target)
+        end
+        true
+      end
+
+      def select_all_parts(model)
+        return 0 if model.nil? || model.selection.nil?
+
+        entities = collect_parts(model).map { |part| part[:entity] }
+        model.selection.clear
+        model.selection.add(entities) unless entities.empty?
+        entities.size
+      end
+
+      def clear_part_selection(model)
+        return false if model.nil? || model.selection.nil?
+
+        model.selection.clear
         true
       end
 
@@ -312,10 +470,29 @@ module Luciansvon
       end
       private_class_method :plan_rename_changes
 
-      def plan_duplicate_organization(all_parts, fill_unnamed:)
-        groups_by_size = all_parts.group_by { |part| part[:size_key] }
-        changes = []
+      def plan_duplicate_organization(all_parts, fill_unnamed:, only_pids: nil)
+        pid_set = nil
+        if only_pids.is_a?(Hash) && !only_pids.empty?
+          pid_set = only_pids
+        elsif only_pids.is_a?(Array) && !only_pids.empty?
+          pid_set = {}
+          only_pids.each { |pid| pid_set[pid.to_i] = true }
+        end
+
         reserved = {}
+        if pid_set
+          all_parts.each do |part|
+            next if pid_set[part[:pid]] || !part[:has_name]
+
+            reserved[part[:name].downcase] = true
+          end
+          scoped_parts = all_parts.select { |part| pid_set[part[:pid]] }
+        else
+          scoped_parts = all_parts
+        end
+
+        groups_by_size = scoped_parts.group_by { |part| part[:size_key] }
+        changes = []
         assigned_map = {}
         dup_queue = []
 

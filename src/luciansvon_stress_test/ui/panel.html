@@ -138,8 +138,11 @@
     .link-btn:focus-visible,
     .pick-btn:focus-visible,
     .save-btn:focus-visible,
+    .scope-btn:focus-visible,
+    .mini-link-btn:focus-visible,
     .action-chip-btn:focus-visible,
-    .part-row:focus-visible,
+    .part-row-btn:focus-visible,
+    .part-check:focus-visible,
     .primary-btn:focus-visible,
     .select-input:focus-visible,
     .text-input:focus-visible,
@@ -300,6 +303,49 @@
       transform: translateY(1px);
     }
 
+    .scope-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-pill-neutral);
+      border: 1px solid var(--border);
+    }
+
+    .scope-btn {
+      height: 25px;
+      padding: 0 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .scope-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+    }
+
+    .scope-btn.is-active {
+      background: var(--surface);
+      color: var(--text-primary);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .scope-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
     .rename-meta {
       font-size: 11px;
       color: var(--text-muted);
@@ -380,8 +426,50 @@
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       padding-top: 8px;
+    }
+
+    .parts-select-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .parts-selected-info {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .parts-select-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-link-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      border-radius: 5px;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-link-btn:hover:not(:disabled) {
+      background: var(--notice-bg);
+    }
+
+    .mini-link-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .parts-actions {
@@ -419,12 +507,42 @@
       gap: 4px;
     }
 
-    .part-row {
+    .part-row-wrap {
       width: 100%;
-      padding: 6px 8px;
+      padding: 5px 8px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .part-row-wrap:hover {
+      background: var(--surface-pill-neutral);
+    }
+
+    .part-row-wrap.is-selected {
+      background: var(--notice-bg);
+      border-color: var(--notice-border);
+    }
+
+    .part-check {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .part-row-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 0;
       color: var(--text-primary);
       font-family: inherit;
       text-align: left;
@@ -433,16 +551,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      transition: background 0.14s ease, border-color 0.14s ease;
-    }
-
-    .part-row:hover {
-      background: var(--surface-pill-neutral);
-    }
-
-    .part-row.is-selected {
-      background: var(--notice-bg);
-      border-color: var(--notice-border);
     }
 
     .part-row-main {
@@ -978,6 +1086,10 @@
           <input id="inp-part-name" class="text-input" type="text" placeholder="Ketik nama bagian, mis. Part A" aria-label="Nama grup atau bagian">
           <button id="btn-save-name" class="save-btn" type="button">Simpan</button>
         </div>
+        <div id="scope-toggle" class="scope-toggle" role="group" aria-label="Cakupan penamaan">
+          <button id="btn-scope-all" class="scope-btn is-active" type="button">Semua Ukuran Sama</button>
+          <button id="btn-scope-selected" class="scope-btn" type="button">Hanya yang Dipilih</button>
+        </div>
         <div id="rename-meta" class="rename-meta"></div>
       </div>
 
@@ -997,6 +1109,13 @@
           </span>
         </summary>
         <div class="parts-body">
+          <div class="parts-select-bar">
+            <span id="parts-selected-info" class="parts-selected-info">0 dipilih</span>
+            <div class="parts-select-btns">
+              <button id="btn-select-all" class="mini-link-btn" type="button">Pilih Semua</button>
+              <button id="btn-clear-select" class="mini-link-btn" type="button">Hapus Pilihan</button>
+            </div>
+          </div>
           <div class="parts-actions">
             <button id="btn-organize-dupes" class="action-chip-btn" type="button" title="Samakan penomoran duplikat berukuran sama">Rapikan Duplikat</button>
             <button id="btn-auto-name-all" class="action-chip-btn" type="button" title="Namai otomatis semua bagian yang masih kosong">Namai Cepat</button>
@@ -1133,15 +1252,21 @@
       var renameBlock = document.getElementById('rename-block');
       var inpPartName = document.getElementById('inp-part-name');
       var btnSaveName = document.getElementById('btn-save-name');
+      var btnScopeAll = document.getElementById('btn-scope-all');
+      var btnScopeSelected = document.getElementById('btn-scope-selected');
       var renameMeta = document.getElementById('rename-meta');
       var namingNotice = document.getElementById('naming-notice');
+      var partsDrawer = document.getElementById('parts-drawer');
       var partsCountPill = document.getElementById('parts-count-pill');
       var partsUnnamedPill = document.getElementById('parts-unnamed-pill');
+      var partsSelectedInfo = document.getElementById('parts-selected-info');
+      var btnSelectAll = document.getElementById('btn-select-all');
+      var btnClearSelect = document.getElementById('btn-clear-select');
       var btnOrganizeDupes = document.getElementById('btn-organize-dupes');
       var btnAutoNameAll = document.getElementById('btn-auto-name-all');
       var partsList = document.getElementById('parts-list');
       var partsEmpty = document.getElementById('parts-empty');
-      var lastRenderedPid = null;
+      var lastSelectionKey = null;
       var selMaterial = document.getElementById('sel-material');
       var materialSpec = document.getElementById('material-spec');
       var selSupport = document.getElementById('sel-support');
@@ -1206,6 +1331,23 @@
         if (event.key === 'Enter') {
           event.preventDefault();
           submitPartName();
+        }
+      });
+      btnScopeAll.addEventListener('click', function () {
+        callRuby('set_rename_scope', 'all_same_size');
+      });
+      btnScopeSelected.addEventListener('click', function () {
+        callRuby('set_rename_scope', 'selected_only');
+      });
+      btnSelectAll.addEventListener('click', function () {
+        callRuby('select_all_parts');
+      });
+      btnClearSelect.addEventListener('click', function () {
+        callRuby('clear_part_selection');
+      });
+      partsDrawer.addEventListener('toggle', function () {
+        if (partsDrawer.open) {
+          scrollToSelectedPart();
         }
       });
       btnOrganizeDupes.addEventListener('click', function () {
@@ -1301,35 +1443,79 @@
         }
       }
 
+      function scrollToSelectedPart() {
+        if (!partsDrawer.open) {
+          return;
+        }
+        var selectedEl = partsList.querySelector('.part-row-wrap.is-selected');
+        if (selectedEl && typeof selectedEl.scrollIntoView === 'function') {
+          selectedEl.scrollIntoView({ block: 'nearest' });
+        }
+      }
+
       function renderNamingSection(data) {
         var naming = data.naming || {};
+        var selectedPids = Array.isArray(naming.selected_pids) ? naming.selected_pids : [];
+        var selectedValidCount = Number(naming.selected_valid_count || selectedPids.length || 0);
+        var selectionKey = selectedPids.slice().sort().join(',');
+        var selectionChanged = selectionKey !== lastSelectionKey;
+        var renameScope = naming.rename_scope === 'selected_only' ? 'selected_only' : 'all_same_size';
 
         badge.classList.toggle('is-unnamed', Boolean(data.ok && !data.has_name));
 
-        if (data.ok) {
+        if (selectedValidCount >= 1) {
           renameBlock.classList.remove('is-hidden');
-          var currentPid = data.entity_pid || null;
-          if (currentPid !== lastRenderedPid || document.activeElement !== inpPartName) {
-            inpPartName.value = data.display_name || '';
-          }
-          lastRenderedPid = currentPid;
 
-          var sameSizeCount = Number(naming.selected_same_size_count || 0);
-          var autoCount = Number(naming.selected_same_size_auto_count || 0);
-          if (sameSizeCount > 0 && autoCount > 0) {
+          if (selectedValidCount >= 2) {
+            if (selectionChanged || document.activeElement !== inpPartName) {
+              if (selectionChanged) {
+                inpPartName.value = '';
+              }
+            }
+            inpPartName.placeholder = 'Ketik nama untuk ' + selectedValidCount + ' bagian terpilih';
+
+            btnScopeAll.disabled = true;
+            btnScopeAll.classList.remove('is-active');
+            btnScopeSelected.disabled = false;
+            btnScopeSelected.classList.add('is-active');
+            btnScopeSelected.textContent = 'Hanya yang Dipilih (' + selectedValidCount + ')';
+
             renameMeta.textContent =
-              'Ada ' + sameSizeCount + ' bagian berukuran sama (' + autoCount +
-              ' akan otomatis mengikuti jadi -1, -2, dst.).';
-          } else if (sameSizeCount > 0) {
-            renameMeta.textContent =
-              'Ada ' + sameSizeCount + ' bagian berukuran sama (nama khusus yang sudah ada tetap aman).';
+              selectedValidCount + ' bagian terpilih akan dinamai urut (Nama, Nama-1, dst.). Bagian lain tidak diubah.';
           } else {
-            renameMeta.textContent = 'Belum ada duplikat berukuran sama untuk bagian ini.';
+            if (selectionChanged || document.activeElement !== inpPartName) {
+              inpPartName.value = data.display_name || '';
+            }
+            inpPartName.placeholder = 'Ketik nama bagian, mis. Part A';
+
+            btnScopeAll.disabled = false;
+            btnScopeSelected.disabled = false;
+            btnScopeSelected.textContent = 'Hanya yang Dipilih';
+            btnScopeAll.classList.toggle('is-active', renameScope === 'all_same_size');
+            btnScopeSelected.classList.toggle('is-active', renameScope === 'selected_only');
+
+            if (renameScope === 'selected_only') {
+              renameMeta.textContent = 'Mode Hanya yang Dipilih: hanya menamai 1 bagian ini saja (bagian lain tidak diubah).';
+            } else {
+              var sameSizeCount = Number(naming.selected_same_size_count || 0);
+              var autoCount = Number(naming.selected_same_size_auto_count || 0);
+              if (sameSizeCount > 0 && autoCount > 0) {
+                renameMeta.textContent =
+                  'Ada ' + sameSizeCount + ' bagian berukuran sama (' + autoCount +
+                  ' akan otomatis mengikuti jadi -1, -2, dst.).';
+              } else if (sameSizeCount > 0) {
+                renameMeta.textContent =
+                  'Ada ' + sameSizeCount + ' bagian berukuran sama (nama khusus yang sudah ada tetap aman).';
+              } else {
+                renameMeta.textContent = 'Belum ada duplikat berukuran sama untuk bagian ini.';
+              }
+            }
           }
         } else {
           renameBlock.classList.add('is-hidden');
-          lastRenderedPid = null;
         }
+
+        lastSelectionKey = selectionKey;
 
         var feedback = naming.feedback;
         if (feedback && feedback.message) {
@@ -1358,9 +1544,21 @@
           partsUnnamedPill.classList.add('is-hidden');
         }
 
-        btnOrganizeDupes.textContent = dupPendingCount > 0
-          ? 'Rapikan Duplikat (' + dupPendingCount + ')'
-          : 'Rapikan Duplikat';
+        partsSelectedInfo.textContent = selectedValidCount + ' dipilih';
+        btnSelectAll.disabled = totalCount === 0 || Boolean(naming.all_selected);
+        btnClearSelect.disabled = selectedValidCount === 0;
+
+        if (selectedValidCount >= 2) {
+          btnOrganizeDupes.textContent = dupPendingCount > 0
+            ? 'Rapikan Terpilih (' + dupPendingCount + ')'
+            : 'Rapikan Terpilih';
+          btnAutoNameAll.textContent = 'Namai Terpilih';
+        } else {
+          btnOrganizeDupes.textContent = dupPendingCount > 0
+            ? 'Rapikan Duplikat (' + dupPendingCount + ')'
+            : 'Rapikan Duplikat';
+          btnAutoNameAll.textContent = 'Namai Cepat';
+        }
 
         partsList.innerHTML = '';
         var parts = Array.isArray(naming.parts) ? naming.parts : [];
@@ -1374,9 +1572,22 @@
         partsEmpty.classList.add('is-hidden');
 
         parts.forEach(function (part) {
-          var row = document.createElement('button');
-          row.type = 'button';
-          row.className = 'part-row' + (part.is_selected ? ' is-selected' : '');
+          var wrap = document.createElement('div');
+          wrap.className = 'part-row-wrap' + (part.is_selected ? ' is-selected' : '');
+
+          var check = document.createElement('input');
+          check.type = 'checkbox';
+          check.className = 'part-check';
+          check.checked = Boolean(part.is_selected);
+          check.setAttribute('aria-label', 'Pilih ' + (part.has_name ? part.name : 'bagian belum dinamai'));
+          check.addEventListener('click', function (event) {
+            event.stopPropagation();
+            callRuby('toggle_part_selection', String(part.pid));
+          });
+
+          var rowBtn = document.createElement('button');
+          rowBtn.type = 'button';
+          rowBtn.className = 'part-row-btn';
 
           var mainWrap = document.createElement('span');
           mainWrap.className = 'part-row-main';
@@ -1397,13 +1608,20 @@
           dimsSpan.className = 'part-dims';
           dimsSpan.textContent = part.dimensions_label || '';
 
-          row.appendChild(mainWrap);
-          row.appendChild(dimsSpan);
-          row.addEventListener('click', function () {
+          rowBtn.appendChild(mainWrap);
+          rowBtn.appendChild(dimsSpan);
+          rowBtn.addEventListener('click', function () {
             callRuby('select_part', String(part.pid));
           });
-          partsList.appendChild(row);
+
+          wrap.appendChild(check);
+          wrap.appendChild(rowBtn);
+          partsList.appendChild(wrap);
         });
+
+        if (selectionChanged) {
+          scrollToSelectedPart();
+        }
       }
 
       window.StressTestPanel = {
