@@ -2,7 +2,7 @@
 
 Ekstensi SketchUp Desktop untuk analisis tegangan dan animasi lendutan, retak, serta patah di bawah beban.
 
-Proyek sedang menyiapkan fondasi repositori.
+Ikuti [roadmap proyek](docs/ROADMAP.md) untuk tahap pengembangan, pembagian kerja, dan bukti selesai.
 
 | Folder | Isi |
 | --- | --- |
