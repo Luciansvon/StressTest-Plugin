@@ -8,7 +8,7 @@ module Luciansvon
     unless file_loaded?(__FILE__)
       extension = SketchupExtension.new('StressTest Plugin', 'luciansvon_stress_test/main')
       extension.description = 'Fondasi untuk analisis tegangan pada model SketchUp.'
-      extension.version = '0.0.1'
+      extension.version = '0.2.0'
       extension.creator = 'Luciansvon'
 
       Sketchup.register_extension(extension, true)
