@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "required_files": [
+    "README.md",
+    "docs/Project_Folders_Structure_Blueprint.md",
+    "docs/ROADMAP.md",
+    "docs/target-sketchup.md",
+    "tests/README.md"
+  ],
+  "max_file_bytes": 1048576
+}

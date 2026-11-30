@@ -1,0 +1,22 @@
+name: Repository audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    uses: Luciansvon/B.I.M.A-DEV-INFRA/.github/workflows/repository-audit.yml@07ab3086e79a8daff13f225fd587d4cd5fea75ba
+    with:
+      infra-ref: 07ab3086e79a8daff13f225fd587d4cd5fea75ba
+      policy-path: .bima/audit.json
+      artifact-name: repository-audit
