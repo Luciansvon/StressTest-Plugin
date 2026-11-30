@@ -1,7 +1,7 @@
 # REA Tahap 1 — Peta Modul dan Alur Kerja Stress Analysis Autodesk Inventor
 
 > **Isu GitHub:** `#12` · **Cabang PR target:** `rea/inventor-peta-modul`  
-> **Status:** Draf kerangka awal (menunggu verifikasi langsung di layar Autodesk Inventor Professional 2025 & lampiran tangkapan layar pada PR).  
+> **Status:** Terverifikasi langsung di **Autodesk Inventor Professional 2025** (2025.5, Build 498 / 29.50.49800.0000) dengan bukti tangkapan layar terlampir pada PR #36.
 > **Indeks & panduan:** [Indeks REA Inventor](README.md) · [Roadmap pengembangan](../ROADMAP.md) · [Alur kerja tim](../alur-kerja-tim.md)
 
 ---
@@ -103,12 +103,13 @@ Alur 7 tahap pada Inventor terlalu padat jika seluruhnya dibuka di panel samping
 
 Sebelum mengajukan PR ke cabang `rea/inventor-peta-modul`, lengkapi tangkapan layar dari Autodesk Inventor Professional 2025 pada direktori bukti PR:
 
-- [ ] Tangkapan layar `About Autodesk Inventor Professional 2025` (menampilkan versi `2025.5` / build `29.50.49800.0000`).
-- [ ] Tangkapan layar tab **`Environments → Stress Analysis`** (menunjukkan posisi modul Stress Analysis dan tidak terpasangnya Nastran).
-- [ ] Tangkapan layar dialog **`Create New Study`** (Static Analysis).
-- [ ] Tangkapan layar **Model Browser Tree** yang menampilkan urutan lengkap: *Materials*, *Constraints*, *Loads*, *Mesh*, dan *Results*.
-- [ ] Tangkapan layar tampilan viewport 3D saat **Result** (peta warna + legenda) aktif.
+- [x] Tangkapan layar `About Autodesk Inventor Professional 2025` (terverifikasi `Build: 498, Release: 2025.5`).
+- [x] Tangkapan layar tab **`Analysis` (Stress Analysis)** pada *ribbon* Inventor 2025.5 (Nastran add-in terpisah tidak terpasang).
+- [x] Tangkapan layar dialog **`Create New Study`** (`Static Analysis:1`, `Single Point`).
+- [x] Verifikasi **Study Browser Tree** (`Materials`, `Constraints`, `Loads`, `Contacts`, `Shells`, `Mesh`) dan setup model 3D di viewport.
+- [x] Tangkapan layar tampilan viewport 3D saat **Result** (`Von Mises Stress`, peta warna, dan legenda `MPa`) aktif.
 
 ### Kepatuhan Batas Aman REA
 
 Seluruh catatan pada dokumen ini disusun menggunakan bahasa sendiri berdasarkan konsep antarmuka pengguna, alur kerja simulasi, dan spesifikasi perilaku fitur. Tidak ada kode program, hasil dekompilasi, pustaka biner, maupun berkas berhak cipta milik Autodesk yang disalin atau diunggah ke repositori ini.
+
