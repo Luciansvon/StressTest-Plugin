@@ -12,7 +12,7 @@
       --surface-pill: #e2e7ef;
       --surface-pill-neutral: #eef2f6;
       --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.13);
+      --border-strong: rgba(15, 23, 42, 0.14);
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
@@ -25,6 +25,12 @@
       --notice-bg: #eef4ff;
       --notice-border: rgba(29, 95, 214, 0.22);
       --notice-text: #1e429f;
+      --ok-bg: #ecfdf5;
+      --ok-border: rgba(16, 185, 129, 0.30);
+      --ok-text: #065f46;
+      --warn-bg: #fff7ed;
+      --warn-border: rgba(249, 115, 22, 0.30);
+      --warn-text: #9a3412;
       --slider-track: #d8e0eb;
       --slider-fill: #9db7e6;
     }
@@ -36,7 +42,7 @@
       --surface-pill: #2a3345;
       --surface-pill-neutral: #262f40;
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.16);
       --text-primary: #f1f5f9;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
@@ -49,6 +55,12 @@
       --notice-bg: rgba(37, 99, 235, 0.16);
       --notice-border: rgba(96, 165, 250, 0.28);
       --notice-text: #bfdbfe;
+      --ok-bg: rgba(16, 185, 129, 0.15);
+      --ok-border: rgba(52, 211, 153, 0.30);
+      --ok-text: #a7f3d0;
+      --warn-bg: rgba(249, 115, 22, 0.15);
+      --warn-border: rgba(251, 146, 60, 0.30);
+      --warn-text: #fed7aa;
       --slider-track: #2b3446;
       --slider-fill: #3b5998;
     }
@@ -76,7 +88,7 @@
       padding: 16px 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 14px;
     }
 
     .header {
@@ -124,7 +136,10 @@
     .theme-switch:focus-visible,
     .icon-btn:focus-visible,
     .link-btn:focus-visible,
-    .primary-btn:focus-visible {
+    .pick-btn:focus-visible,
+    .primary-btn:focus-visible,
+    .select-input:focus-visible,
+    .number-input:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -255,7 +270,6 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      position: relative;
     }
 
     .dim-cell + .dim-cell {
@@ -322,21 +336,41 @@
       display: none !important;
     }
 
-    .control-box {
+    .select-input {
       width: 100%;
       height: 36px;
-      padding: 0 12px;
+      padding: 0 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       box-shadow: var(--card-shadow);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--text-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
       font-size: 12.5px;
       font-weight: 500;
-      opacity: 0.78;
+      cursor: pointer;
+    }
+
+    .select-input.compact {
+      width: 156px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 9px;
+      font-size: 12px;
+    }
+
+    .material-spec {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 2px;
     }
 
     .field-row {
@@ -344,7 +378,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-top: 2px;
     }
 
     .field-label {
@@ -363,28 +396,98 @@
       color: var(--text-muted);
     }
 
-    .control-compact {
-      width: 152px;
+    .number-box {
+      width: 112px;
       height: 32px;
       padding: 0 10px;
       border-radius: 9px;
-      font-size: 12px;
-    }
-
-    .control-number {
-      width: 96px;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      justify-content: flex-end;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
       gap: 6px;
-      font-variant-numeric: tabular-nums;
     }
 
-    .control-number strong {
+    .number-input {
+      width: 100%;
+      border: none;
+      background: transparent;
       color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      padding: 0;
+    }
+
+    .number-unit {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-left: 22px;
+    }
+
+    .pick-status {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-pill-neutral);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    .pick-status.is-set {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .pick-status.is-picking {
+      background: var(--notice-bg);
+      border-color: var(--notice-border);
+      color: var(--notice-text);
+      font-weight: 600;
+    }
+
+    .pick-btn {
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pick-btn:hover {
+      background: var(--surface-pill);
+    }
+
+    .pick-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     .metrics-grid {
@@ -513,13 +616,30 @@
     }
 
     .notice-box {
-      padding: 9px 11px;
+      padding: 10px 12px;
       border-radius: 9px;
       background: var(--notice-bg);
       border: 1px solid var(--notice-border);
       color: var(--notice-text);
       font-size: 11.5px;
       line-height: 1.45;
+    }
+
+    .notice-box.is-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .notice-box.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .notice-list {
+      margin: 6px 0 0;
+      padding-left: 16px;
     }
   </style>
 </head>
@@ -597,46 +717,53 @@
     <section class="section" aria-label="Bahan dan Beban">
       <div class="section-head">
         <h2 class="section-title">Bahan &amp; Beban</h2>
-        <span class="stage-tag">Tahap Berikutnya</span>
+        <button id="btn-clear-picks" class="link-btn is-hidden" type="button">Hapus Pilihan 3D</button>
       </div>
 
-      <div class="control-box" aria-disabled="true">
-        <span>Multipleks 20 mm</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </div>
+      <select id="sel-material" class="select-input" aria-label="Pilih bahan papan">
+        <option value="multipleks_20">Multipleks 20 mm</option>
+      </select>
+      <div id="material-spec" class="material-spec">E 9858 MPa · ν 0.35 · Batas 35 MPa · 680 kg/m³</div>
 
-      <div class="field-row">
-        <span class="field-label">
-          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 18h16"/>
-            <path d="M7 14h10"/>
-            <path d="M12 6v8"/>
-            <path d="M9 11l3 3 3-3"/>
-          </svg>
-          Tumpuan
-        </span>
-        <div class="control-box control-compact" aria-disabled="true">
-          <span>Jepit Satu Ujung</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
+      <div class="field-block">
+        <div class="field-row">
+          <span class="field-label">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 18h16"/>
+              <path d="M7 14h10"/>
+              <path d="M12 6v8"/>
+              <path d="M9 11l3 3 3-3"/>
+            </svg>
+            Tumpuan
+          </span>
+          <select id="sel-support" class="select-input compact" aria-label="Pilih jenis tumpuan">
+            <option value="fixed_end">Jepit Satu Ujung</option>
+          </select>
+        </div>
+        <div class="pick-row">
+          <span id="support-status" class="pick-status">Sisi 3D belum ditandai</span>
+          <button id="btn-pick-support" class="pick-btn" type="button">Pilih di 3D</button>
         </div>
       </div>
 
-      <div class="field-row">
-        <span class="field-label">
-          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 4v16"/>
-            <path d="M8 8l4-4 4 4"/>
-            <path d="M8 16l4 4 4-4"/>
-          </svg>
-          Gaya Beban
-        </span>
-        <div class="control-box control-number" aria-disabled="true">
-          <strong>150</strong>
-          <span>N</span>
+      <div class="field-block">
+        <div class="field-row">
+          <span class="field-label">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v16"/>
+              <path d="M8 8l4-4 4 4"/>
+              <path d="M8 16l4 4 4-4"/>
+            </svg>
+            Gaya Beban
+          </span>
+          <div class="number-box">
+            <input id="inp-force" class="number-input" type="number" min="0.1" step="10" value="150" aria-label="Besar gaya beban dalam newton">
+            <span class="number-unit">N</span>
+          </div>
+        </div>
+        <div class="pick-row">
+          <span id="load-status" class="pick-status">Sisi 3D belum ditandai</span>
+          <button id="btn-pick-load" class="pick-btn" type="button">Pilih di 3D</button>
         </div>
       </div>
     </section>
@@ -693,9 +820,7 @@
         <span aria-hidden="true">&raquo;</span>
       </button>
 
-      <div id="analyze-notice" class="notice-box is-hidden" role="status">
-        Perhitungan tegangan dan lendutan masuk tahap berikutnya. Saat ini pemeriksaan Objek &amp; Ukuran sudah aktif penuh.
-      </div>
+      <div id="analyze-notice" class="notice-box is-hidden" role="status"></div>
     </section>
   </main>
 
@@ -712,6 +837,15 @@
       var valPanjang = document.getElementById('val-panjang');
       var valLebar = document.getElementById('val-lebar');
       var valTebal = document.getElementById('val-tebal');
+      var selMaterial = document.getElementById('sel-material');
+      var materialSpec = document.getElementById('material-spec');
+      var selSupport = document.getElementById('sel-support');
+      var inpForce = document.getElementById('inp-force');
+      var supportStatus = document.getElementById('support-status');
+      var loadStatus = document.getElementById('load-status');
+      var btnPickSupport = document.getElementById('btn-pick-support');
+      var btnPickLoad = document.getElementById('btn-pick-load');
+      var btnClearPicks = document.getElementById('btn-clear-picks');
       var btnAnalyze = document.getElementById('btn-analyze');
       var analyzeNotice = document.getElementById('analyze-notice');
 
@@ -726,13 +860,12 @@
         try {
           window.localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
         } catch (err) {
-          // Ignore storage error in restricted environments.
+          // Ignore storage errors in restricted environments.
         }
       }
 
       try {
-        var savedTheme = window.localStorage.getItem(THEME_KEY);
-        if (savedTheme === 'dark') {
+        if (window.localStorage.getItem(THEME_KEY) === 'dark') {
           applyTheme('dark');
         }
       } catch (err) {
@@ -744,18 +877,108 @@
         applyTheme(next);
       });
 
-      function requestRefresh() {
-        if (window.sketchup && typeof window.sketchup.refresh === 'function') {
-          window.sketchup.refresh();
+      function callRuby(name, arg) {
+        if (window.sketchup && typeof window.sketchup[name] === 'function') {
+          if (typeof arg === 'undefined') {
+            window.sketchup[name]();
+          } else {
+            window.sketchup[name](arg);
+          }
         }
       }
 
-      document.getElementById('btn-refresh-icon').addEventListener('click', requestRefresh);
-      document.getElementById('btn-refresh-text').addEventListener('click', requestRefresh);
-
-      btnAnalyze.addEventListener('click', function () {
-        analyzeNotice.classList.toggle('is-hidden');
+      document.getElementById('btn-refresh-icon').addEventListener('click', function () {
+        callRuby('refresh');
       });
+      document.getElementById('btn-refresh-text').addEventListener('click', function () {
+        callRuby('refresh');
+      });
+      selMaterial.addEventListener('change', function () {
+        callRuby('set_material', selMaterial.value);
+      });
+      selSupport.addEventListener('change', function () {
+        callRuby('set_support_type', selSupport.value);
+      });
+      inpForce.addEventListener('input', function () {
+        callRuby('set_force', inpForce.value);
+      });
+      btnPickSupport.addEventListener('click', function () {
+        callRuby('start_pick_support');
+      });
+      btnPickLoad.addEventListener('click', function () {
+        callRuby('start_pick_load');
+      });
+      btnClearPicks.addEventListener('click', function () {
+        callRuby('clear_picks');
+      });
+      btnAnalyze.addEventListener('click', function () {
+        callRuby('validate_and_prepare');
+      });
+
+      function populateOptions(selectEl, items, currentId) {
+        if (!Array.isArray(items) || items.length === 0) {
+          return;
+        }
+        var sig = items.map(function (item) { return item.id; }).join('|');
+        if (selectEl.dataset.sig !== sig) {
+          selectEl.innerHTML = '';
+          items.forEach(function (item) {
+            var opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.name;
+            selectEl.appendChild(opt);
+          });
+          selectEl.dataset.sig = sig;
+        }
+        if (currentId) {
+          selectEl.value = currentId;
+        }
+      }
+
+      function renderPickState(statusEl, btnEl, pick, isPicking, emptyText) {
+        statusEl.className = 'pick-status';
+        btnEl.classList.remove('is-active');
+
+        if (isPicking) {
+          statusEl.textContent = 'Klik sisi di layar 3D...';
+          statusEl.classList.add('is-picking');
+          btnEl.textContent = 'Sedang Memilih...';
+          btnEl.classList.add('is-active');
+        } else if (pick && pick.label) {
+          statusEl.textContent = '✓ ' + pick.label;
+          statusEl.classList.add('is-set');
+          btnEl.textContent = 'Ubah di 3D';
+        } else {
+          statusEl.textContent = emptyText;
+          btnEl.textContent = 'Pilih di 3D';
+        }
+      }
+
+      function renderValidation(validation) {
+        if (!validation) {
+          analyzeNotice.className = 'notice-box is-hidden';
+          analyzeNotice.innerHTML = '';
+          return;
+        }
+
+        analyzeNotice.className = 'notice-box ' + (validation.valid ? 'is-ok' : 'is-warn');
+        analyzeNotice.innerHTML = '';
+
+        var summaryEl = document.createElement('div');
+        summaryEl.textContent = validation.summary || '';
+        analyzeNotice.appendChild(summaryEl);
+
+        if (Array.isArray(validation.errors) && validation.errors.length > 0) {
+          var ul = document.createElement('ul');
+          ul.className = 'notice-list';
+          validation.errors.forEach(function (errText) {
+            var li = document.createElement('li');
+            li.textContent = errText;
+            ul.appendChild(li);
+          });
+          analyzeNotice.appendChild(ul);
+        }
+      }
 
       window.StressTestPanel = {
         render: function (data) {
@@ -777,13 +1000,48 @@
             dimCard.classList.add('is-hidden');
             emptyCard.classList.remove('is-hidden');
           }
+
+          var catalog = data.catalog || {};
+          var setup = data.setup || {};
+
+          populateOptions(selMaterial, catalog.materials, setup.material_id);
+          populateOptions(selSupport, catalog.support_types, setup.support_type_id);
+
+          if (Array.isArray(catalog.materials)) {
+            var activeMat = catalog.materials.find(function (m) { return m.id === setup.material_id; });
+            if (activeMat) {
+              materialSpec.textContent =
+                'E ' + activeMat.elastic_modulus_mpa + ' MPa · ν ' + activeMat.poisson_ratio +
+                ' · Batas ' + activeMat.bending_strength_mpa + ' MPa · ' + activeMat.density_kg_m3 + ' kg/m³';
+            }
+          }
+
+          if (document.activeElement !== inpForce && typeof setup.force_text === 'string') {
+            inpForce.value = setup.force_text;
+          }
+
+          renderPickState(
+            supportStatus,
+            btnPickSupport,
+            setup.support_pick,
+            setup.active_pick_mode === 'support',
+            'Bidang 3D belum ditandai'
+          );
+          renderPickState(
+            loadStatus,
+            btnPickLoad,
+            setup.load_pick,
+            setup.active_pick_mode === 'load',
+            'Sisi 3D belum ditandai'
+          );
+
+          btnClearPicks.classList.toggle('is-hidden', !setup.has_picks);
+          renderValidation(setup.validation);
         }
       };
 
       document.addEventListener('DOMContentLoaded', function () {
-        if (window.sketchup && typeof window.sketchup.ready === 'function') {
-          window.sketchup.ready();
-        }
+        callRuby('ready');
       });
     })();
   </script>
