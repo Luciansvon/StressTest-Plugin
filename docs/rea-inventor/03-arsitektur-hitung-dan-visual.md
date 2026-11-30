@@ -1,7 +1,7 @@
 # REA Tahap 3 — Mekanisme Jaring Hitung, Hasil Angka, Peta Warna, dan Animasi di Inventor
 
 > **Isu GitHub:** `#14` · **Cabang PR target:** `rea/inventor-hitung-dan-visual`  
-> **Status:** Draf kerangka awal (menunggu verifikasi visual pada panel *Mesh*, *Result*, *Color Bar*, dan *Animate* di Autodesk Inventor Professional 2025 beserta lampiran tangkapan layar pada PR).  
+> **Status:** Terverifikasi langsung di **Autodesk Inventor Professional 2025** (2025.5, Build 498 / 29.50.49800.0000) pada *Mesh Settings*, *Convergence Settings*, *Color Bar*, dan *Animate Results* dengan bukti tangkapan layar pada PR #38.
 > **Dokumen terkait:** [Indeks REA Inventor](README.md) · `01-peta-modul-dan-alur.md` (`#12`) · `02-spesifikasi-masukan.md` (`#13`) · [Skenario Papan Acuan](../../tests/balok-acuan/kasus-uji.md)
 
 ---
@@ -22,16 +22,16 @@
 Pada *Stress Analysis* Inventor, geometri solid 3D dipecah menjadi elemen hingga **tetrahedral 3D** (*curved mesh elements* / elemen berorde tinggi yang mengikuti lengkungan geometri). Dari inspeksi direktori aplikasi (`Bin\`), Inventor mendelegasikan pembangkitan jaring volumetrik ke proses mesher terpisah (`Bin\VolMesh\mg-tetra.exe` / `meshgems.dll`), lalu menjalankan perhitungan pada kernel solver terpisah (`FEACSKernel10.dll` dan solver internal `Bin\NASTRANSolver\Nastran.exe`) serta mengelola berkas hasilnya lewat `FEAFilesHandler.exe`. Pemisahan proses hitung dari rendering viewport ini memperkuat alasan mengapa SketchUp (`#16`, `#18`, `#19`) sebaiknya memisahkan eksekusi mesher/solver dari lapisan visual `Sketchup::Overlay`.
 
 - **Parameter Jaring Bawaan (*Mesh Settings*):**
-  - **Average Element Size:** Ukuran rata-rata sisi elemen relatif terhadap dimensi total model (umumnya fraksi dari panjang diagonal kotak pembatas benda, bawaan sekitar `0.10` atau `10%`).
+  - **Average Element Size:** Ukuran rata-rata sisi elemen relatif terhadap dimensi total model (umumnya fraksi dari panjang diagonal kotak pembatas benda, terverifikasi bawaan **`0.100`** (`10%`)).
   - **Minimum Element Size:** Batas ukuran terkecil sebagai fraksi dari *Average Element Size* (mencegah elemen terlalu kecil pada fitur sempit yang tidak kritis).
-  - **Grading Factor:** Rasio pertumbuhan ukuran elemen dari area rapat ke area longgar (bawaan sekitar `1.5`, menjaga transisi ukuran elemen tetap halus).
-  - **Maximum Turn Angle:** Sudut belok maksimum elemen pada permukaan lengkung (bawaan `60°`).
+  - **Grading Factor:** Rasio pertumbuhan ukuran elemen dari area rapat ke area longgar (terverifikasi bawaan **`1.500`**, menjaga transisi ukuran elemen tetap halus).
+  - **Maximum Turn Angle:** Sudut belok maksimum elemen pada permukaan lengkung (terverifikasi bawaan **`60.00 deg`**).
   - **Create Curved Mesh Elements:** Mengaktifkan simpul tengah (*mid-side nodes* / elemen kuadratik) agar hasil lendutan dan tegangan jauh lebih akurat pada elemen melengkung maupun papan tipis seperti `1381 × 994 × 20 mm`.
 - **Perapatan di Bagian Kritis (*Local Mesh Control*):**
   - Pengguna dapat memilih permukaan atau tepi tertentu (misalnya pangkal jepit `X = 0 mm` tempat momen lentur maksimum terjadi) untuk diberi ukuran elemen absolut yang lebih kecil daripada ukuran global.
   - Khusus geometri tipis seperti papan `20 mm`, penting memastikan minimal ada **2–3 lapis elemen** pada arah ketebalan ($Z$) agar perilaku lentur tidak mengalami penguncian geser (*shear locking*) jika memakai elemen tetrahedral linear.
 - **Pengecekan Kestabilan Hasil (*Convergence Settings*):**
-  - Inventor menyediakan *Automatic Mesh Convergence* (mengulang pemecahan mesh sampai perubahan nilai target seperti *Von Mises Stress* atau *Displacement* berada di bawah ambang persentase tertentu, misal `< 5%`).
+  - Inventor menyediakan *Automatic Mesh Convergence* (mengulang pemecahan mesh sampai perubahan nilai target seperti *Von Mises Stress* atau *Displacement* berada di bawah ambang persentase tertentu, bawaan Inventor: `Stop Criteria = 10.000%`, `Maximum Number of h Refinements = 0`, `h Refinement Threshold = 0.750`).
   - Secara manual (wajib dilakukan pada `#15`), kestabilan diperiksa dengan menjalankan simulasi pada **minimal 2 tingkat kerapatan mesh** (misalnya *mesh bawaan* vs *mesh lebih rapat* terutama di sekitar pangkal jepit) lalu memastikan angka lendutan dan tegangan konvergen.
 
 ### 2.2 Jenis Keluaran Angka (*Result Types*) dan Satuan
@@ -67,7 +67,7 @@ Pada *Stress Analysis* Inventor, geometri solid 3D dipecah menjadi elemen hingga
     - **`Actual (1×)`**: pergeseran sesuai skala ukuran nyata (`1:1`).
     - **`Adjusted (×0.5, ×1, ×2, ×5)`**: perbesaran otomatis agar pola lengkungan dan arah lendutan terlihat jelas di layar.
 - **Mekanisme Langkah Bingkai (*Steps / Frames*):**
-  - Untuk *Static Analysis* linear elastis, animasi bekerja dengan melakukan **interpolasi linear** vektor perpindahan $\{u\}$ dan skala warna dari faktor beban `0%` (posisi awal, warna minimum) hingga `100%` (lendutan penuh & peta warna puncak) selama sejumlah langkah (*Steps*, misalnya `10–20` bingkai).
+  - Untuk *Static Analysis* linear elastis, animasi bekerja dengan melakukan **interpolasi linear** vektor perpindahan $\{u\}$ dan skala warna dari faktor beban `0%` (posisi awal, warna minimum) hingga `100%` (lendutan penuh & peta warna puncak) selama sejumlah langkah (*Steps*, terverifikasi nilai bawaan dialog **`Animate Results`**: `Steps = 10`, `Speed = Normal`, opsi `Show Original` aktif, serta tombol Play / Stop / Record).
   - Pengguna dapat mengatur kecepatan putar (*Speed*) dan merekam rangkaian bingkai tersebut menjadi video (*Record*).
 
 ---
@@ -91,11 +91,12 @@ Hasil pembedahan tahap ini langsung mengarahkan perancangan `#19` (`Sketchup::Ov
 
 Sebelum mengajukan PR ke cabang `rea/inventor-hitung-dan-visual`, lengkapi tangkapan layar dari Autodesk Inventor Professional 2025:
 
-- [ ] Tangkapan layar dialog **`Mesh Settings`** dan tampilan **`Mesh View`** pada model solid 3D (termasuk contoh *Local Mesh Control* bila dipakai).
-- [ ] Tangkapan layar panel **`Convergence Settings`** (atau perbandingan 2 kerapatan mesh).
-- [ ] Tangkapan layar plot **Von Mises Stress** dan **Displacement** lengkap dengan **Color Bar / Legenda** dan penanda **`Min`/`Max`**.
-- [ ] Tangkapan layar menu pilihan skala deformasi (`Undeformed`, `Actual`, `Adjusted ×2/×5`) dan dialog **`Animate Results`** (pengaturan *Steps* dan *Speed*).
+- [x] Tangkapan layar dialog **`Mesh Settings`** (`0.100 / 0.200 / 1.500 / 60.00 deg`) serta tampilan **`Mesh View`** pada 2 kerapatan jaring (`996` elemen dan `12,976` elemen).
+- [x] Tangkapan layar dialog **`Convergence Settings`** (`Max h Refinements = 0`, `Stop Criteria = 10.000%`, `Threshold = 0.750`) dan uji 2 tingkat kerapatan jaring.
+- [x] Tangkapan layar plot **Von Mises Stress**, **Displacement**, dan **Safety Factor** lengkap dengan **Color Bar / Legenda** serta penanda **`Min`/`Max`**.
+- [x] Tangkapan layar dialog **`Animate Results`** (`Speed = Normal`, `Steps = 10`, `Show Original`) dan pita *Display* (`Adjusted x1`, `Smooth Shading`, `Color Bar`).
 
 ### Kepatuhan Batas Aman REA
 
 Seluruh uraian dalam dokumen ini menjelaskan mekanisme konseptual, satuan keluaran, pola peta warna, serta perilaku animasi dari sudut pandang pengguna dan spesifikasi teknis. Tidak ada kode sumber, hasil dekompilasi, atau aset berhak cipta milik Autodesk yang disalin ke repositori ini.
+
