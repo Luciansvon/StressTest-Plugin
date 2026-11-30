@@ -6,6 +6,7 @@ module Luciansvon
     # from the object's local bounding box multiplied by instance axis scales.
     module BoardDimensions
       INCH_TO_MM = 25.4
+      SIZE_KEY_DECIMALS = 1
 
       module_function
 
@@ -58,10 +59,16 @@ module Luciansvon
         measured = measure_entity(entity)
         display_kind = entity.is_a?(Sketchup::ComponentInstance) ? 'Komponen' : 'Grup'
         display_name = resolve_display_name(measured[:name], model)
-        badge_text = display_name.empty? ? display_kind : "#{display_kind} • #{display_name}"
+        has_name = !display_name.empty?
+        badge_text = has_name ? "#{display_kind} • #{display_name}" : "#{display_kind} • Belum Dinamai"
+        entity_pid = entity.respond_to?(:persistent_id) ? entity.persistent_id : nil
 
         measured.merge(
           ok: true,
+          has_name: has_name,
+          entity_pid: entity_pid,
+          size_key: size_key_for(measured),
+          dimensions_label: format_dimensions_label(measured),
           display_kind: display_kind,
           display_name: display_name,
           badge_text: badge_text,
@@ -72,14 +79,22 @@ module Luciansvon
         )
       end
 
-      def resolve_display_name(entity_name, model)
-        cleaned = entity_name.to_s.strip
-        return cleaned unless cleaned.empty?
+      def resolve_display_name(entity_name, _model = nil)
+        entity_name.to_s.strip
+      end
 
-        model_path = model&.path.to_s.strip
-        return '' if model_path.empty?
+      def size_key_for(measured)
+        dims = [measured[:panjang_mm], measured[:lebar_mm], measured[:tebal_mm]].map do |value|
+          rounded = value.to_f.round(SIZE_KEY_DECIMALS)
+          rounded.zero? ? 0.0 : rounded
+        end
+        format('%.1f|%.1f|%.1f', *dims)
+      end
 
-        File.basename(model_path, '.*')
+      def format_dimensions_label(measured)
+        "#{format_number(measured[:panjang_mm])} × " \
+          "#{format_number(measured[:lebar_mm])} × " \
+          "#{format_number(measured[:tebal_mm])} mm"
       end
 
       def measure_entity(entity)

@@ -3,6 +3,7 @@
 require 'json'
 require 'sketchup.rb'
 require_relative 'board_dimensions'
+require_relative 'group_naming'
 require_relative 'material_catalog'
 require_relative 'region_picker_tool'
 
@@ -47,7 +48,10 @@ module Luciansvon
           support_pick: nil,
           load_pick: nil,
           active_pick_mode: nil,
-          validation: nil
+          validation: nil,
+          naming_feedback: nil,
+          rename_scope: 'all_same_size',
+          last_selection_key: nil
         }
       end
 
@@ -73,8 +77,22 @@ module Luciansvon
         selection_data, target_entity = inspect_active_model(model)
         sync_picks_with_target(target_entity)
 
+        selected_entities = GroupNaming.collect_selected_parts(model)
+        selected_pids = selected_entities.map(&:persistent_id)
+        selection_key = selected_pids.sort.join(',')
+        if state[:last_selection_key] != selection_key
+          state[:naming_feedback] = nil
+          state[:last_selection_key] = selection_key
+        end
+
+        naming_summary = GroupNaming.model_parts_summary(model, selected_pids: selected_pids)
+
         payload = selection_data.merge(
           catalog: MaterialCatalog.catalog_payload,
+          naming: naming_summary.merge(
+            rename_scope: state[:rename_scope],
+            feedback: state[:naming_feedback]
+          ),
           setup: {
             material_id: state[:material_id],
             support_type_id: state[:support_type_id],
@@ -201,6 +219,82 @@ module Luciansvon
       end
       private_class_method :handle_validate
 
+      def handle_rename_selected(raw_new_name)
+        model = Sketchup.active_model
+        selected_entities = GroupNaming.collect_selected_parts(model)
+        if selected_entities.empty?
+          state[:naming_feedback] = {
+            kind: 'warn',
+            message: 'Pilih minimal satu Grup atau Komponen terlebih dahulu untuk memberi nama.'
+          }
+          refresh
+          return
+        end
+
+        result = if selected_entities.size == 1 && state[:rename_scope] == 'all_same_size'
+                   GroupNaming.rename_entity_with_duplicates(model, selected_entities.first, raw_new_name)
+                 else
+                   GroupNaming.rename_selected_entities(model, selected_entities, raw_new_name)
+                 end
+        state[:naming_feedback] = { kind: result[:kind], message: result[:message] }
+        state[:validation] = nil if result[:renamed_count].to_i.positive?
+        refresh
+      end
+      private_class_method :handle_rename_selected
+
+      def handle_organize_duplicates(fill_unnamed:)
+        model = Sketchup.active_model
+        selected_entities = GroupNaming.collect_selected_parts(model)
+        only_pids = selected_entities.size >= 2 ? selected_entities.map(&:persistent_id) : nil
+        result = GroupNaming.auto_organize_duplicates(model, fill_unnamed: fill_unnamed, only_pids: only_pids)
+        state[:naming_feedback] = { kind: result[:kind], message: result[:message] }
+        state[:validation] = nil if result[:renamed_count].to_i.positive?
+        refresh
+      end
+      private_class_method :handle_organize_duplicates
+
+      def handle_set_rename_scope(value)
+        scope = value.to_s.strip
+        return unless %w[all_same_size selected_only].include?(scope)
+
+        state[:rename_scope] = scope
+        state[:naming_feedback] = nil
+        refresh
+      end
+      private_class_method :handle_set_rename_scope
+
+      def handle_select_part(raw_pid)
+        model = Sketchup.active_model
+        state[:naming_feedback] = nil
+        GroupNaming.select_part_by_pid(model, raw_pid)
+        refresh
+      end
+      private_class_method :handle_select_part
+
+      def handle_toggle_part_selection(raw_pid)
+        model = Sketchup.active_model
+        state[:naming_feedback] = nil
+        GroupNaming.toggle_part_selection(model, raw_pid)
+        refresh
+      end
+      private_class_method :handle_toggle_part_selection
+
+      def handle_select_all_parts
+        model = Sketchup.active_model
+        state[:naming_feedback] = nil
+        GroupNaming.select_all_parts(model)
+        refresh
+      end
+      private_class_method :handle_select_all_parts
+
+      def handle_clear_part_selection
+        model = Sketchup.active_model
+        state[:naming_feedback] = nil
+        GroupNaming.clear_part_selection(model)
+        refresh
+      end
+      private_class_method :handle_clear_part_selection
+
       def build_dialog
         dialog = UI::HtmlDialog.new(
           dialog_title: 'StressTest',
@@ -242,6 +336,14 @@ module Luciansvon
           refresh
         end
         dialog.add_action_callback('validate_and_prepare') { |_ctx| handle_validate }
+        dialog.add_action_callback('rename_selected') { |_ctx, value| handle_rename_selected(value) }
+        dialog.add_action_callback('set_rename_scope') { |_ctx, value| handle_set_rename_scope(value) }
+        dialog.add_action_callback('organize_duplicates') { |_ctx| handle_organize_duplicates(fill_unnamed: false) }
+        dialog.add_action_callback('auto_name_all') { |_ctx| handle_organize_duplicates(fill_unnamed: true) }
+        dialog.add_action_callback('select_part') { |_ctx, pid| handle_select_part(pid) }
+        dialog.add_action_callback('toggle_part_selection') { |_ctx, pid| handle_toggle_part_selection(pid) }
+        dialog.add_action_callback('select_all_parts') { |_ctx| handle_select_all_parts }
+        dialog.add_action_callback('clear_part_selection') { |_ctx| handle_clear_part_selection }
         dialog.set_on_closed do
           state[:active_pick_mode] = nil
           detach_observer

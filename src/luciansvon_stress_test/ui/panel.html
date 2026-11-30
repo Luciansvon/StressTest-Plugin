@@ -137,8 +137,15 @@
     .icon-btn:focus-visible,
     .link-btn:focus-visible,
     .pick-btn:focus-visible,
+    .save-btn:focus-visible,
+    .scope-btn:focus-visible,
+    .mini-link-btn:focus-visible,
+    .action-chip-btn:focus-visible,
+    .part-row-btn:focus-visible,
+    .part-check:focus-visible,
     .primary-btn:focus-visible,
     .select-input:focus-visible,
+    .text-input:focus-visible,
     .number-input:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
@@ -224,11 +231,372 @@
       border-radius: 7px;
       background: var(--surface-pill);
       color: var(--text-secondary);
+      border: 1px solid transparent;
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .obj-badge.is-unnamed {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .rename-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rename-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .save-btn {
+      height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 9px;
+      background: var(--accent-gradient);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(23, 83, 190, 0.25);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .save-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .save-btn:active {
+      transform: translateY(1px);
+    }
+
+    .scope-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-pill-neutral);
+      border: 1px solid var(--border);
+    }
+
+    .scope-btn {
+      height: 25px;
+      padding: 0 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .scope-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+    }
+
+    .scope-btn.is-active {
+      background: var(--surface);
+      color: var(--text-primary);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .scope-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .rename-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 2px;
+      line-height: 1.35;
+    }
+
+    .parts-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    .parts-summary {
+      list-style: none;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .parts-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .parts-summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .parts-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .parts-drawer[open] .parts-chevron {
+      transform: rotate(90deg);
+    }
+
+    .parts-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-pill {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-pill-neutral);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-pill.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .parts-body {
+      padding: 0 10px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 8px;
+    }
+
+    .parts-select-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .parts-selected-info {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .parts-select-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-link-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      border-radius: 5px;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-link-btn:hover:not(:disabled) {
+      background: var(--notice-bg);
+    }
+
+    .mini-link-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .parts-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .action-chip-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s ease;
+    }
+
+    .action-chip-btn:hover {
+      background: var(--surface-pill);
+    }
+
+    .parts-list {
+      max-height: 168px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .part-row-wrap {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .part-row-wrap:hover {
+      background: var(--surface-pill-neutral);
+    }
+
+    .part-row-wrap.is-selected {
+      background: var(--notice-bg);
+      border-color: var(--notice-border);
+    }
+
+    .part-check {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .part-row-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--text-primary);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .part-row-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .part-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .part-name.is-unnamed {
+      color: var(--warn-text);
+      font-style: italic;
+    }
+
+    .part-dup-count {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface-pill);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .part-dims {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .parts-empty {
+      margin: 0;
+      padding: 6px 2px 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
     }
 
     .link-btn {
@@ -712,6 +1080,50 @@
           <p id="empty-hint" class="empty-hint">Pilih tepat satu Grup atau Komponen terlebih dahulu, lalu klik Cek Ulang.</p>
         </div>
       </div>
+
+      <div id="rename-block" class="rename-block is-hidden">
+        <div class="rename-box">
+          <input id="inp-part-name" class="text-input" type="text" placeholder="Ketik nama bagian, mis. Part A" aria-label="Nama grup atau bagian">
+          <button id="btn-save-name" class="save-btn" type="button">Simpan</button>
+        </div>
+        <div id="scope-toggle" class="scope-toggle" role="group" aria-label="Cakupan penamaan">
+          <button id="btn-scope-all" class="scope-btn is-active" type="button">Semua Ukuran Sama</button>
+          <button id="btn-scope-selected" class="scope-btn" type="button">Hanya yang Dipilih</button>
+        </div>
+        <div id="rename-meta" class="rename-meta"></div>
+      </div>
+
+      <div id="naming-notice" class="notice-box is-hidden" role="status"></div>
+
+      <details id="parts-drawer" class="parts-drawer">
+        <summary class="parts-summary">
+          <span class="parts-summary-left">
+            <svg class="parts-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            <span>Daftar Bagian</span>
+          </span>
+          <span class="parts-pills">
+            <span id="parts-count-pill" class="mini-pill">0 bagian</span>
+            <span id="parts-unnamed-pill" class="mini-pill is-warn is-hidden">0 kosong</span>
+          </span>
+        </summary>
+        <div class="parts-body">
+          <div class="parts-select-bar">
+            <span id="parts-selected-info" class="parts-selected-info">0 dipilih</span>
+            <div class="parts-select-btns">
+              <button id="btn-select-all" class="mini-link-btn" type="button">Pilih Semua</button>
+              <button id="btn-clear-select" class="mini-link-btn" type="button">Hapus Pilihan</button>
+            </div>
+          </div>
+          <div class="parts-actions">
+            <button id="btn-organize-dupes" class="action-chip-btn" type="button" title="Samakan penomoran duplikat berukuran sama">Rapikan Duplikat</button>
+            <button id="btn-auto-name-all" class="action-chip-btn" type="button" title="Namai otomatis semua bagian yang masih kosong">Namai Cepat</button>
+          </div>
+          <div id="parts-list" class="parts-list"></div>
+          <p id="parts-empty" class="parts-empty">Belum ada Grup atau Komponen di model aktif.</p>
+        </div>
+      </details>
     </section>
 
     <section class="section" aria-label="Bahan dan Beban">
@@ -837,6 +1249,24 @@
       var valPanjang = document.getElementById('val-panjang');
       var valLebar = document.getElementById('val-lebar');
       var valTebal = document.getElementById('val-tebal');
+      var renameBlock = document.getElementById('rename-block');
+      var inpPartName = document.getElementById('inp-part-name');
+      var btnSaveName = document.getElementById('btn-save-name');
+      var btnScopeAll = document.getElementById('btn-scope-all');
+      var btnScopeSelected = document.getElementById('btn-scope-selected');
+      var renameMeta = document.getElementById('rename-meta');
+      var namingNotice = document.getElementById('naming-notice');
+      var partsDrawer = document.getElementById('parts-drawer');
+      var partsCountPill = document.getElementById('parts-count-pill');
+      var partsUnnamedPill = document.getElementById('parts-unnamed-pill');
+      var partsSelectedInfo = document.getElementById('parts-selected-info');
+      var btnSelectAll = document.getElementById('btn-select-all');
+      var btnClearSelect = document.getElementById('btn-clear-select');
+      var btnOrganizeDupes = document.getElementById('btn-organize-dupes');
+      var btnAutoNameAll = document.getElementById('btn-auto-name-all');
+      var partsList = document.getElementById('parts-list');
+      var partsEmpty = document.getElementById('parts-empty');
+      var lastSelectionKey = null;
       var selMaterial = document.getElementById('sel-material');
       var materialSpec = document.getElementById('material-spec');
       var selSupport = document.getElementById('sel-support');
@@ -892,6 +1322,39 @@
       });
       document.getElementById('btn-refresh-text').addEventListener('click', function () {
         callRuby('refresh');
+      });
+      function submitPartName() {
+        callRuby('rename_selected', inpPartName.value);
+      }
+      btnSaveName.addEventListener('click', submitPartName);
+      inpPartName.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          submitPartName();
+        }
+      });
+      btnScopeAll.addEventListener('click', function () {
+        callRuby('set_rename_scope', 'all_same_size');
+      });
+      btnScopeSelected.addEventListener('click', function () {
+        callRuby('set_rename_scope', 'selected_only');
+      });
+      btnSelectAll.addEventListener('click', function () {
+        callRuby('select_all_parts');
+      });
+      btnClearSelect.addEventListener('click', function () {
+        callRuby('clear_part_selection');
+      });
+      partsDrawer.addEventListener('toggle', function () {
+        if (partsDrawer.open) {
+          scrollToSelectedPart();
+        }
+      });
+      btnOrganizeDupes.addEventListener('click', function () {
+        callRuby('organize_duplicates');
+      });
+      btnAutoNameAll.addEventListener('click', function () {
+        callRuby('auto_name_all');
       });
       selMaterial.addEventListener('change', function () {
         callRuby('set_material', selMaterial.value);
@@ -980,6 +1443,187 @@
         }
       }
 
+      function scrollToSelectedPart() {
+        if (!partsDrawer.open) {
+          return;
+        }
+        var selectedEl = partsList.querySelector('.part-row-wrap.is-selected');
+        if (selectedEl && typeof selectedEl.scrollIntoView === 'function') {
+          selectedEl.scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function renderNamingSection(data) {
+        var naming = data.naming || {};
+        var selectedPids = Array.isArray(naming.selected_pids) ? naming.selected_pids : [];
+        var selectedValidCount = Number(naming.selected_valid_count || selectedPids.length || 0);
+        var selectionKey = selectedPids.slice().sort().join(',');
+        var selectionChanged = selectionKey !== lastSelectionKey;
+        var renameScope = naming.rename_scope === 'selected_only' ? 'selected_only' : 'all_same_size';
+
+        badge.classList.toggle('is-unnamed', Boolean(data.ok && !data.has_name));
+
+        if (selectedValidCount >= 1) {
+          renameBlock.classList.remove('is-hidden');
+
+          if (selectedValidCount >= 2) {
+            if (selectionChanged || document.activeElement !== inpPartName) {
+              if (selectionChanged) {
+                inpPartName.value = '';
+              }
+            }
+            inpPartName.placeholder = 'Ketik nama untuk ' + selectedValidCount + ' bagian terpilih';
+
+            btnScopeAll.disabled = true;
+            btnScopeAll.classList.remove('is-active');
+            btnScopeSelected.disabled = false;
+            btnScopeSelected.classList.add('is-active');
+            btnScopeSelected.textContent = 'Hanya yang Dipilih (' + selectedValidCount + ')';
+
+            renameMeta.textContent =
+              selectedValidCount + ' bagian terpilih akan dinamai urut (Nama, Nama-1, dst.). Bagian lain tidak diubah.';
+          } else {
+            if (selectionChanged || document.activeElement !== inpPartName) {
+              inpPartName.value = data.display_name || '';
+            }
+            inpPartName.placeholder = 'Ketik nama bagian, mis. Part A';
+
+            btnScopeAll.disabled = false;
+            btnScopeSelected.disabled = false;
+            btnScopeSelected.textContent = 'Hanya yang Dipilih';
+            btnScopeAll.classList.toggle('is-active', renameScope === 'all_same_size');
+            btnScopeSelected.classList.toggle('is-active', renameScope === 'selected_only');
+
+            if (renameScope === 'selected_only') {
+              renameMeta.textContent = 'Mode Hanya yang Dipilih: hanya menamai 1 bagian ini saja (bagian lain tidak diubah).';
+            } else {
+              var sameSizeCount = Number(naming.selected_same_size_count || 0);
+              var autoCount = Number(naming.selected_same_size_auto_count || 0);
+              if (sameSizeCount > 0 && autoCount > 0) {
+                renameMeta.textContent =
+                  'Ada ' + sameSizeCount + ' bagian berukuran sama (' + autoCount +
+                  ' akan otomatis mengikuti jadi -1, -2, dst.).';
+              } else if (sameSizeCount > 0) {
+                renameMeta.textContent =
+                  'Ada ' + sameSizeCount + ' bagian berukuran sama (nama khusus yang sudah ada tetap aman).';
+              } else {
+                renameMeta.textContent = 'Belum ada duplikat berukuran sama untuk bagian ini.';
+              }
+            }
+          }
+        } else {
+          renameBlock.classList.add('is-hidden');
+        }
+
+        lastSelectionKey = selectionKey;
+
+        var feedback = naming.feedback;
+        if (feedback && feedback.message) {
+          var cls = 'notice-box';
+          if (feedback.kind === 'ok') {
+            cls += ' is-ok';
+          } else if (feedback.kind === 'warn') {
+            cls += ' is-warn';
+          }
+          namingNotice.className = cls;
+          namingNotice.textContent = feedback.message;
+        } else {
+          namingNotice.className = 'notice-box is-hidden';
+          namingNotice.textContent = '';
+        }
+
+        var totalCount = Number(naming.total_count || 0);
+        var unnamedCount = Number(naming.unnamed_count || 0);
+        var dupPendingCount = Number(naming.duplicate_pending_count || 0);
+
+        partsCountPill.textContent = totalCount + ' bagian';
+        if (unnamedCount > 0) {
+          partsUnnamedPill.textContent = unnamedCount + ' kosong';
+          partsUnnamedPill.classList.remove('is-hidden');
+        } else {
+          partsUnnamedPill.classList.add('is-hidden');
+        }
+
+        partsSelectedInfo.textContent = selectedValidCount + ' dipilih';
+        btnSelectAll.disabled = totalCount === 0 || Boolean(naming.all_selected);
+        btnClearSelect.disabled = selectedValidCount === 0;
+
+        if (selectedValidCount >= 2) {
+          btnOrganizeDupes.textContent = dupPendingCount > 0
+            ? 'Rapikan Terpilih (' + dupPendingCount + ')'
+            : 'Rapikan Terpilih';
+          btnAutoNameAll.textContent = 'Namai Terpilih';
+        } else {
+          btnOrganizeDupes.textContent = dupPendingCount > 0
+            ? 'Rapikan Duplikat (' + dupPendingCount + ')'
+            : 'Rapikan Duplikat';
+          btnAutoNameAll.textContent = 'Namai Cepat';
+        }
+
+        partsList.innerHTML = '';
+        var parts = Array.isArray(naming.parts) ? naming.parts : [];
+        if (parts.length === 0) {
+          partsList.classList.add('is-hidden');
+          partsEmpty.classList.remove('is-hidden');
+          return;
+        }
+
+        partsList.classList.remove('is-hidden');
+        partsEmpty.classList.add('is-hidden');
+
+        parts.forEach(function (part) {
+          var wrap = document.createElement('div');
+          wrap.className = 'part-row-wrap' + (part.is_selected ? ' is-selected' : '');
+
+          var check = document.createElement('input');
+          check.type = 'checkbox';
+          check.className = 'part-check';
+          check.checked = Boolean(part.is_selected);
+          check.setAttribute('aria-label', 'Pilih ' + (part.has_name ? part.name : 'bagian belum dinamai'));
+          check.addEventListener('click', function (event) {
+            event.stopPropagation();
+            callRuby('toggle_part_selection', String(part.pid));
+          });
+
+          var rowBtn = document.createElement('button');
+          rowBtn.type = 'button';
+          rowBtn.className = 'part-row-btn';
+
+          var mainWrap = document.createElement('span');
+          mainWrap.className = 'part-row-main';
+
+          var nameSpan = document.createElement('span');
+          nameSpan.className = 'part-name' + (part.has_name ? '' : ' is-unnamed');
+          nameSpan.textContent = part.has_name ? part.name : 'Belum Dinamai';
+          mainWrap.appendChild(nameSpan);
+
+          if (Number(part.same_size_total || 0) > 1) {
+            var countSpan = document.createElement('span');
+            countSpan.className = 'part-dup-count';
+            countSpan.textContent = '×' + part.same_size_total;
+            mainWrap.appendChild(countSpan);
+          }
+
+          var dimsSpan = document.createElement('span');
+          dimsSpan.className = 'part-dims';
+          dimsSpan.textContent = part.dimensions_label || '';
+
+          rowBtn.appendChild(mainWrap);
+          rowBtn.appendChild(dimsSpan);
+          rowBtn.addEventListener('click', function () {
+            callRuby('select_part', String(part.pid));
+          });
+
+          wrap.appendChild(check);
+          wrap.appendChild(rowBtn);
+          partsList.appendChild(wrap);
+        });
+
+        if (selectionChanged) {
+          scrollToSelectedPart();
+        }
+      }
+
       window.StressTestPanel = {
         render: function (data) {
           if (!data || typeof data !== 'object') {
@@ -1000,6 +1644,8 @@
             dimCard.classList.add('is-hidden');
             emptyCard.classList.remove('is-hidden');
           }
+
+          renderNamingSection(data);
 
           var catalog = data.catalog || {};
           var setup = data.setup || {};
