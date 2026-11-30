@@ -9,12 +9,15 @@ module Luciansvon
 
       module_function
 
-      def inspect_selection(selection)
+      def inspect_selection(selection, model: nil)
         if selection.nil? || selection.empty?
           return failure(
             :empty,
             "Belum ada objek yang dipilih.\n\n" \
-            'Pilih tepat satu Group atau Component terlebih dahulu, lalu klik Cek Dimensi.'
+            'Pilih tepat satu Group atau Component terlebih dahulu, lalu klik Cek Dimensi.',
+            title: 'Belum ada objek yang dipilih',
+            hint: 'Pilih tepat satu Grup atau Komponen terlebih dahulu, lalu klik Cek Ulang.',
+            badge_text: 'Belum Ada Pilihan'
           )
         end
 
@@ -22,7 +25,10 @@ module Luciansvon
           return failure(
             :multiple,
             "Terlalu banyak objek yang dipilih (#{selection.length} objek).\n\n" \
-            'Pilih tepat satu Group atau Component saja, lalu klik Cek Dimensi.'
+            'Pilih tepat satu Group atau Component saja, lalu klik Cek Dimensi.',
+            title: "Terlalu banyak objek dipilih (#{selection.length} objek)",
+            hint: 'Pilih tepat satu Grup atau Komponen saja, lalu klik Cek Ulang.',
+            badge_text: "#{selection.length} Objek Terpilih"
           )
         end
 
@@ -31,7 +37,10 @@ module Luciansvon
           return failure(
             :invalid_type,
             "Pilihan bukan Group atau Component.\n\n" \
-            'Pilih tepat satu Group atau Component utuh (bukan garis atau bidang lepas), lalu klik Cek Dimensi.'
+            'Pilih tepat satu Group atau Component utuh (bukan garis atau bidang lepas), lalu klik Cek Dimensi.',
+            title: 'Pilihan bukan Grup atau Komponen',
+            hint: 'Pilih tepat satu Grup atau Komponen utuh (bukan garis atau bidang lepas).',
+            badge_text: 'Geometri Lepas'
           )
         end
 
@@ -39,12 +48,38 @@ module Luciansvon
           return failure(
             :empty_geometry,
             "Group atau Component yang dipilih tidak memiliki geometri.\n\n" \
-            'Pilih objek yang berisi bentuk untuk diukur.'
+            'Pilih objek yang berisi bentuk untuk diukur.',
+            title: 'Objek tidak memiliki geometri',
+            hint: 'Pilih Grup atau Komponen yang berisi bentuk untuk diukur.',
+            badge_text: 'Objek Kosong'
           )
         end
 
         measured = measure_entity(entity)
-        measured.merge(ok: true, message: format_result_message(measured))
+        display_kind = entity.is_a?(Sketchup::ComponentInstance) ? 'Komponen' : 'Grup'
+        display_name = resolve_display_name(measured[:name], model)
+        badge_text = display_name.empty? ? display_kind : "#{display_kind} • #{display_name}"
+
+        measured.merge(
+          ok: true,
+          display_kind: display_kind,
+          display_name: display_name,
+          badge_text: badge_text,
+          panjang_text: format_number(measured[:panjang_mm]),
+          lebar_text: format_number(measured[:lebar_mm]),
+          tebal_text: format_number(measured[:tebal_mm]),
+          message: format_result_message(measured)
+        )
+      end
+
+      def resolve_display_name(entity_name, model)
+        cleaned = entity_name.to_s.strip
+        return cleaned unless cleaned.empty?
+
+        model_path = model&.path.to_s.strip
+        return '' if model_path.empty?
+
+        File.basename(model_path, '.*')
       end
 
       def measure_entity(entity)
@@ -81,11 +116,14 @@ module Luciansvon
         }
       end
 
-      def format_mm(value_mm)
+      def format_number(value_mm)
         rounded = value_mm.to_f.round(2)
         rounded = 0.0 if rounded.zero?
-        formatted = format('%.2f', rounded).sub(/0+\z/, '').sub(/\.\z/, '')
-        "#{formatted} mm"
+        format('%.2f', rounded).sub(/0+\z/, '').sub(/\.\z/, '')
+      end
+
+      def format_mm(value_mm)
+        "#{format_number(value_mm)} mm"
       end
 
       def format_result_message(result)
@@ -102,8 +140,15 @@ module Luciansvon
           "Tebal   : #{format_mm(result[:tebal_mm])}"
       end
 
-      def failure(reason, message)
-        { ok: false, reason: reason, message: message }
+      def failure(reason, message, title:, hint:, badge_text:)
+        {
+          ok: false,
+          reason: reason,
+          title: title,
+          hint: hint,
+          badge_text: badge_text,
+          message: message
+        }
       end
       private_class_method :failure
     end
