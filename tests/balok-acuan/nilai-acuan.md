@@ -1,6 +1,6 @@
 # Nilai Acuan Lendutan dan Tegangan Balok (`KASUS-01-PAPAN-KANTILEVER`)
 
-> **Status dokumen** — Perbandingan rumus tangan dan Inventor tersedia. Usulan toleransi menunggu persetujuan tim.
+> **Status dokumen** — Perbandingan rumus tangan dan Inventor tersedia. Toleransi pembanding untuk papan acuan 150 N sudah disepakati.
 
 Dokumen ini mencatat perhitungan analitik dan [hasil pembanding Inventor #15](pembanding-inventor.md) untuk skenario [kasus-uji.md](kasus-uji.md) pada model [papan-test.skp](papan-test.skp). Panduan pencatatan tersedia di [panduan pengujian](../README.md) dan [roadmap pengembangan](../../docs/ROADMAP.md).
 
@@ -94,19 +94,19 @@ Tegangan nominal pada serat terluar ini mengikuti arah bentang papan. Nilai 3D d
 
 ---
 
-## 4. Usulan Toleransi Pembanding
+## 4. Toleransi Pembanding
 
-**Usulan 1 Desember 2026.** Rentang berikut berlaku untuk kasus papan acuan 150 N, setelah disepakati tim. Untuk tiap besaran, hitung galat relatif terhadap hasil Inventor Mesh 2 sebelum pembulatan tampilan.
+**Disepakati 1 Desember 2026.** Rentang berikut berlaku untuk kasus papan acuan 150 N. Untuk tiap besaran, hitung galat relatif terhadap hasil Inventor Mesh 2 sebelum pembulatan tampilan. [Catatan keputusan #4](https://github.com/Luciansvon/StressTest-Plugin/issues/4#issuecomment-7313726925)
 
 $$
 \text{Galat (\%)} = \frac{\lvert r_{\text{StressTest}} - r_{\text{Inventor, Mesh 2}} \rvert}{\lvert r_{\text{Inventor, Mesh 2}} \rvert} \times 100
 $$
 
-| Metrik #20 | Acuan Mesh 2 | Usulan galat maksimum | Rentang nilai (dibulatkan) |
+| Metrik #20 | Acuan Mesh 2 | Galat maksimum | Rentang nilai (dibulatkan) |
 | --- | --- | --- | --- |
 | **Lendutan total maksimum pada ujung bebas** | `18,8534 mm` | **5%** | `17,9107–19,7961 mm` |
 | **Tegangan von Mises maksimum** | `3,06890 MPa` | **10%** | `2,76201–3,37579 MPa` |
 
-Usulan **5%** untuk lendutan memberi ruang di atas perubahan antardua jaring sebesar **0,61%**. Usulan **10%** untuk tegangan memberi kelonggaran lebih besar karena nilai puncak di sekitar jepitan berubah **4,44%** saat jaring dirapatkan. Kedua angka adalah pilihan awal untuk uji kesetaraan numerik kasus ini.
+Batas **5%** untuk lendutan memberi ruang di atas perubahan antardua jaring sebesar **0,61%**. Batas **10%** untuk tegangan memberi kelonggaran lebih besar karena nilai puncak di sekitar jepitan berubah **4,44%** saat jaring dirapatkan.
 
 Saat uji #20, gunakan masukan dan definisi besaran yang sama. Catat lokasi puncak, ukuran jaring, serta metode pemulihan tegangan. Laporkan selisih terhadap rumus tangan sebagai pemeriksaan perilaku lentur dan satuan.
