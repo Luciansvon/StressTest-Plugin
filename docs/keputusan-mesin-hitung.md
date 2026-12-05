@@ -375,6 +375,21 @@ Skema ini memperluas `draft_payload` yang sudah ada di `MaterialCatalog.validate
    - **Tahap 5A (Jangka Pendek, Terjangkau di CalculiX):** mendeteksi zona kritis (`SF < 1`, tegangan tarik utama melebihi kuat lentur $f_{m,k}$) serta mengeksplorasi elemen kohesif/degradasi kekakuan lokal untuk pola retak sederhana. Selama belum divalidasi uji patah nyata, tampilan retak wajib memuat label **`Ilustrasi retak`**.
    - **Tahap 5B (Jangka Menengah, Apabila Fisika Retak Penuh Dibutuhkan):** mengevaluasi pemakaian backend retak khusus di luar solver elastis dasar (seperti **code_aster** dengan XFEM/CZM atau **FEniCSx** *Phase-Field Fracture*) yang terhubung lewat blok JSON `fracture` tanpa mengubah alur UI `#17`–`#19`.
 
+### 6.1 Uji awal Gmsh dan CalculiX di Windows (5 Desember 2026)
+
+Gmsh 4.15.2 membuat mesh tetrahedral dari balok OpenCASCADE `1381 × 994 × 20 mm`. Ukuran minimum dan maksimum mesh disetel ke nilai yang sama pada tiap percobaan. Elemen dinaikkan ke orde dua dan urutan dua simpul tengah terakhir dipertukarkan saat menulis konektivitas `C3D10` ke `.inp`. CalculiX 2.24 menjalankan analisis statis linear dengan `E = 9858 MPa`, `ν = 0,35`, dan gravitasi mati.
+
+Semua simpul pada bidang `X = 0 mm` dijepit. Pada tiap segmen kuadratik di tepi `X = 1381 mm, Z = 20 mm`, bagian dari gaya `150 N` sebanding dengan panjang segmen. Beban arah `−Z` dibagikan dengan bobot `1/6` untuk tiap simpul ujung dan `2/3` untuk simpul tengah. Lendutan dan tensor tegangan simpul dibaca dari `.frd`, lalu von Mises dihitung dari tensor tersebut. Gaya reaksi dijumlahkan dari `.dat` dan momen dihitung terhadap pusat bidang jepit.
+
+| Ukuran mesh Gmsh | Simpul / elemen | Lendutan total maksimum | Von Mises maksimum | Reaksi `Rz` / `My` |
+| --- | ---: | ---: | ---: | ---: |
+| `20 mm` | `53.062 / 26.583` | `18,84214 mm` (`−0,06%`) | `3,37950 MPa` (`+10,12%`) | `149,99999 N` / `−207,15000 N·m` |
+| `16 mm` | `79.302 / 39.219` | `18,85144 mm` (`−0,01%`) | `3,36381 MPa` (`+9,61%`) | `149,99993 N` / `−207,15000 N·m` |
+
+Selisih pada tabel dihitung terhadap Inventor Mesh 2 di [nilai acuan](../tests/balok-acuan/nilai-acuan.md#4-toleransi-pembanding). Kedua percobaan memenuhi batas lendutan dan kesetimbangan. Mesh `16 mm` juga memenuhi batas von Mises, sementara mesh `20 mm` sedikit melampauinya. Lokasi puncak von Mises bergeser dari `X ≈ 17,22 mm` ke `X ≈ 12,63 mm` saat mesh dipadatkan. Percobaan `10 mm` dihentikan saat penggunaan memori proses mencapai sekitar `5 GB`, sebelum menghasilkan keluaran solver.
+
+Uji ini memakai geometri balok langsung di Gmsh. Untuk `#18` dan `#20`, ulangi dengan ekspor STL dari SketchUp, periksa jumlah lapisan elemen sepanjang ketebalan, dan catat metode pemulihan tegangan serta lokasi puncak bersama angka hasil.
+
 ---
 
 ## 7. Risiko Teknis & Mitigasi
