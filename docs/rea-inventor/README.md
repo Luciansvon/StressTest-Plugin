@@ -11,6 +11,8 @@ Folder ini menyimpan hasil pembedahan (**REA**) fitur analisis tegangan di **Aut
 | **REA Tahap 3** — Jaring Hitung, Hasil Angka, Peta Warna & Animasi | `#14` | `03-arsitektur-hitung-dan-visual.md` | Siap diambil langsung (`siap-diambil`). |
 | **REA Tahap 4** — Uji Papan Acuan sebagai Kunci Jawaban Pembanding | `#15` | `../../tests/balok-acuan/pembanding-inventor.md` | Menunggu model `#1` (`1381 × 994 × 20 mm`) dan skenario beban `#3` selesai. |
 
+[REA data material Inventor](material-inventor.md) mendokumentasikan field fisik dari COM, sampel pustaka bawaan, material efektif papan acuan, serta pemetaannya ke StressTest.
+
 ## Format Ringkas Tiap Dokumen
 
 Agar mudah dibaca oleh seluruh tim dan langsung dipakai saat memilih mesin hitung (`#16`), setiap laporan REA cukup memuat:
